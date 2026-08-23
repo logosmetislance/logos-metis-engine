@@ -6,8 +6,8 @@ import shutil
 import uuid
 
 # Import our custom modules (assuming they are in the same directory)
-# import ai_analyzer
-# import video_engine
+import ai_analyzer
+import video_engine_v2 as video_engine
 
 app = FastAPI(title="Logos Metis Backend API")
 
@@ -30,15 +30,15 @@ def process_submission(athlete_data: dict, sequences: list, output_email: str):
     print(f"Starting background processing for {athlete_data['name']}...")
     
     # 1. Run the AI Analyzer (Gemini 1.5 Pro)
-    # ai_feedbacks = ai_analyzer.analyze_sequences(athlete_data, sequences)
+    ai_feedbacks = ai_analyzer.analyze_sequences(athlete_data, sequences)
     print("AI Analysis Complete.")
     
     # 2. Run the Video Engine to create the 1080x1920 composite
-    # final_video_path = video_engine.generate_composite(athlete_data, ai_feedbacks, sequences)
+    final_video_path = video_engine.generate_composite(athlete_data, ai_feedbacks, sequences)
     print("Video Composite Complete.")
     
     # 3. Email Delivery
-    # email_service.send_video(output_email, final_video_path)
+    email_service.send_video(output_email, final_video_path)
     print(f"Email sent to {output_email}. Pipeline complete.")
     
     # Cleanup temp files
