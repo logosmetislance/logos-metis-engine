@@ -28,11 +28,14 @@ def upload_to_google_drive(video_path: str) -> str:
     return mock_drive_link
 
 
-def send_delivery_email(recipient_email: str, athlete_name: str, video_link: str):
+def send_video(recipient_email: str, video_path: str):
     """
-    Sends a beautifully formatted HTML email to the athlete using the Resend API.
+    Called by server.py. Uploads the video and sends the HTML email via Resend.
     """
-    # 1. Provide your Resend API Key
+    # 1. Upload to Drive (or AWS S3)
+    video_link = upload_to_google_drive(video_path)
+    
+    # 2. Provide your Resend API Key
     resend.api_key = os.environ.get("RESEND_API_KEY", "your_resend_api_key_here")
     
     # The Custom HTML Email Template (Zen Dojo Aesthetic)
@@ -45,7 +48,7 @@ def send_delivery_email(recipient_email: str, athlete_name: str, video_link: str
             <h2 style="color: #ffd700; text-transform: uppercase; letter-spacing: 2px;">Transmission Complete</h2>
             
             <p style="font-size: 1.1rem; line-height: 1.8; text-align: left;">
-                {athlete_name}, your sequences have been processed by the forge. Coach Metty has completed the biomechanical analysis of your movements.
+                Athlete, your sequences have been processed by the forge. Coach Metty has completed the biomechanical analysis of your movements.
             </p>
             
             <p style="font-size: 1.1rem; line-height: 1.8; text-align: left;">
@@ -71,34 +74,21 @@ def send_delivery_email(recipient_email: str, athlete_name: str, video_link: str
     </html>
     """
 
-    # 2. Build the Email Payload
+    # 3. Build the Email Payload
     params = {
-        "from": "onboarding@resend.dev",
+        "from": "Lance Miles | Logos Metis <lance@logosmetis.co>",
         "to": [recipient_email],
         "subject": "Your Coach Metty Biomechanical Analysis is Ready",
         "html": html_content,
     }
 
-    # 3. Dispatch via Resend
+    # 4. Dispatch via Resend
     try:
         if resend.api_key == "your_resend_api_key_here":
              print("Skipping actual dispatch (No Resend API Key provided).")
-             print(f"Mock email ready to send from lance@logosmetis.co to {recipient_email}")
         else:
              response = resend.Emails.send(params)
              print(f"Success! Delivery email officially sent to {recipient_email}")
              print(f"Resend ID: {response['id']}")
     except Exception as e:
         print(f"Error sending email via Resend: {e}")
-
-# Main execution logic for testing
-if __name__ == "__main__":
-    test_video = "test_output.mp4"
-    test_email = "athlete@example.com"
-    test_name = "John Doe"
-    
-    # 1. Upload to Drive
-    link = upload_to_google_drive(test_video)
-    
-    # 2. Email the Link
-    send_delivery_email(test_email, test_name, link)
