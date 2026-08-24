@@ -73,7 +73,7 @@ def send_delivery_email(recipient_email: str, athlete_name: str, video_link: str
 
     # 2. Build the Email Payload
     params = {
-        "from": "Lance Miles | Logos Metis <lance@logosmetis.co>",
+        "from": "onboarding@resend.dev",
         "to": [recipient_email],
         "subject": "Your Coach Metty Biomechanical Analysis is Ready",
         "html": html_content,
