@@ -110,8 +110,14 @@ def send_questionnaire_followup(recipient_email: str, metty_suggestion: str):
     resend.api_key = os.environ.get("RESEND_API_KEY", "your_resend_api_key_here")
     
     html_content = f"""
-  <div style="background-color: #000; color: #fff; font-family: Arial, sans-serif; padding: 40px 20px; text-align: center; max-width: 600px; margin: 0 auto;">
-    <h1 style="color: #00FF41; text-transform: uppercase;">Your Injury Profile</h1>
+  <div style="background-color: #000; color: #fff; font-family: Arial, sans-serif; text-align: center; max-width: 600px; margin: 0 auto; padding-bottom: 40px;">
+    
+    <div style="background-color: #ffffff; padding: 20px; text-align: center; border-bottom: 2px solid #00FF41; margin-bottom: 30px;">
+      <img src="https://cdn.shopify.com/s/files/1/0832/2167/6285/files/Coach_Metty.png?v=1788499401" alt="Coach Metty" style="max-height: 120px; width: auto; display: block; margin: 0 auto;">
+    </div>
+    
+    <div style="padding: 0 20px;">
+      <h1 style="color: #00FF41; text-transform: uppercase;">Your Injury Profile</h1>
     
     <div style="background-color: #111; padding: 20px; border-left: 4px solid #FFD700; text-align: left; margin-bottom: 30px;">
         <h3 style="color: #FFD700; margin-top:0;">Metty's Suggestion:</h3>
@@ -132,6 +138,7 @@ def send_questionnaire_followup(recipient_email: str, metty_suggestion: str):
         <strong>DISCLAIMER:</strong> We are not medical professionals and the information provided by Logos Metis does not constitute medical advice, diagnosis, or treatment. Our goal is to bridge the gap between medicine and your sport. Injuries cause mechanical issues and imbalances which appear in many forms on the field. If a coach does not modify their training plan to align with the protocols set by your doctors and athletic trainers, re-injury is highly likely. We provide the intelligent ball coach's perspective on your situation to safely integrate you back into peak performance. Always consult with a qualified healthcare provider regarding any medical conditions or prior to starting any new training protocol.
       </p>
     </div>
+  </div>
   </div>
     """
     
