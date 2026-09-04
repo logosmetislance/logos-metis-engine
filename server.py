@@ -8,6 +8,12 @@ import uuid
 # Import our custom modules (assuming they are in the same directory)
 import ai_analyzer
 import video_engine_v2 as video_engine
+import email_service
+from pydantic import BaseModel
+
+class EmailRequest(BaseModel):
+    recipient_email: str
+    metty_suggestion: str
 
 app = FastAPI(title="Logos Metis Backend API")
 
@@ -119,6 +125,14 @@ async def handle_upload(
     background_tasks.add_task(process_submission, athlete_data, sequences, email)
     
     return {"status": "success", "message": "Transmission received. Engine processing started."}
+
+@app.post("/send-questionnaire-email")
+async def send_questionnaire_email(background_tasks: BackgroundTasks, payload: EmailRequest):
+    """
+    Receives the AI suggestion from the frontend and queues an email to the athlete.
+    """
+    background_tasks.add_task(email_service.send_questionnaire_followup, payload.recipient_email, payload.metty_suggestion)
+    return {"status": "success", "message": "Follow-up email queued."}
 
 if __name__ == "__main__":
     import uvicorn

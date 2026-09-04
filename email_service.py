@@ -28,14 +28,11 @@ def upload_to_google_drive(video_path: str) -> str:
     return mock_drive_link
 
 
-def send_video(recipient_email: str, video_path: str):
+def send_delivery_email(recipient_email: str, athlete_name: str, video_link: str):
     """
-    Called by server.py. Uploads the video and sends the HTML email via Resend.
+    Sends a beautifully formatted HTML email to the athlete using the Resend API.
     """
-    # 1. Upload to Drive (or AWS S3)
-    video_link = upload_to_google_drive(video_path)
-    
-    # 2. Provide your Resend API Key
+    # 1. Provide your Resend API Key
     resend.api_key = os.environ.get("RESEND_API_KEY", "your_resend_api_key_here")
     
     # The Custom HTML Email Template (Zen Dojo Aesthetic)
@@ -48,7 +45,7 @@ def send_video(recipient_email: str, video_path: str):
             <h2 style="color: #ffd700; text-transform: uppercase; letter-spacing: 2px;">Transmission Complete</h2>
             
             <p style="font-size: 1.1rem; line-height: 1.8; text-align: left;">
-                Athlete, your sequences have been processed by the forge. Coach Metty has completed the biomechanical analysis of your movements.
+                {athlete_name}, your sequences have been processed by the forge. Coach Metty has completed the biomechanical analysis of your movements.
             </p>
             
             <p style="font-size: 1.1rem; line-height: 1.8; text-align: left;">
@@ -74,21 +71,82 @@ def send_video(recipient_email: str, video_path: str):
     </html>
     """
 
-    # 3. Build the Email Payload
+    # 2. Build the Email Payload
     params = {
-        "from": "Lance Miles | Logos Metis <lance@logosmetis.co>",
+        "from": "onboarding@resend.dev",
         "to": [recipient_email],
         "subject": "Your Coach Metty Biomechanical Analysis is Ready",
         "html": html_content,
     }
 
-    # 4. Dispatch via Resend
+    # 3. Dispatch via Resend
     try:
         if resend.api_key == "your_resend_api_key_here":
              print("Skipping actual dispatch (No Resend API Key provided).")
+             print(f"Mock email ready to send from lance@logosmetis.co to {recipient_email}")
         else:
              response = resend.Emails.send(params)
              print(f"Success! Delivery email officially sent to {recipient_email}")
              print(f"Resend ID: {response['id']}")
+    except Exception as e:
+        print(f"Error sending email via Resend: {e}")
+
+# Main execution logic for testing
+if __name__ == "__main__":
+    test_video = "test_output.mp4"
+    test_email = "athlete@example.com"
+    test_name = "John Doe"
+    
+    # 1. Upload to Drive
+    link = upload_to_google_drive(test_video)
+    
+    # 2. Email the Link
+    send_delivery_email(test_email, test_name, link)
+
+def send_questionnaire_followup(recipient_email: str, metty_suggestion: str):
+    """
+    Sends the automated injury questionnaire follow-up with Coach Metty's AI suggestion.
+    """
+    resend.api_key = os.environ.get("RESEND_API_KEY", "your_resend_api_key_here")
+    
+    html_content = f"""
+  <div style="background-color: #000; color: #fff; font-family: Arial, sans-serif; padding: 40px 20px; text-align: center; max-width: 600px; margin: 0 auto;">
+    <h1 style="color: #00FF41; text-transform: uppercase;">Your Injury Profile</h1>
+    
+    <div style="background-color: #111; padding: 20px; border-left: 4px solid #FFD700; text-align: left; margin-bottom: 30px;">
+        <h3 style="color: #FFD700; margin-top:0;">Metty's Suggestion:</h3>
+        <p style="font-size: 15px; line-height: 1.6; color: #eee; margin-bottom:0;">
+          {metty_suggestion.replace(chr(10), '<br>')}
+        </p>
+    </div>
+
+    <p style="font-size: 16px; line-height: 1.6; color: #ccc;">
+      If you want to get on a face-to-face phone call and receive a completely individual plan based on your injury report (as well as a separate advanced questionnaire and curriculum), we recommend our Athlete Recalibration.
+    </p>
+    <a href="https://logosmetis.co/products/athlete-recalibration" style="display: inline-block; margin-top: 30px; padding: 15px 30px; background-color: #00FF41; color: #000; font-weight: bold; font-family: 'Arial Black', sans-serif; text-decoration: none; border-radius: 50px;">
+      ATHLETE RECALIBRATION
+    </a>
+    
+    <div style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #333; text-align: justify;">
+      <p style="font-size: 10px; line-height: 1.5; color: #666;">
+        <strong>DISCLAIMER:</strong> We are not medical professionals and the information provided by Logos Metis does not constitute medical advice, diagnosis, or treatment. Our goal is to bridge the gap between medicine and your sport. Injuries cause mechanical issues and imbalances which appear in many forms on the field. If a coach does not modify their training plan to align with the protocols set by your doctors and athletic trainers, re-injury is highly likely. We provide the intelligent ball coach's perspective on your situation to safely integrate you back into peak performance. Always consult with a qualified healthcare provider regarding any medical conditions or prior to starting any new training protocol.
+      </p>
+    </div>
+  </div>
+    """
+    
+    params = {
+        "from": "onboarding@resend.dev",
+        "to": [recipient_email],
+        "subject": "Logos Metis: Your Coach Metty Injury Analysis",
+        "html": html_content,
+    }
+    
+    try:
+        if resend.api_key == "your_resend_api_key_here":
+            print(f"Skipping actual dispatch. Mock email ready to send to {recipient_email}")
+        else:
+            resend.Emails.send(params)
+            print(f"Follow-up email officially sent to {recipient_email}")
     except Exception as e:
         print(f"Error sending email via Resend: {e}")
